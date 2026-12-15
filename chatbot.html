@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AI Knowledge Chatbot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-light: #f0fdfa;
+      --primary-border: #99f6e4;
+      --bg-page: #f1f5f9;
+      --bg-chat: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --user-bubble: #0f766e;
+      --user-text: #ffffff;
+      --ai-bubble: #f8fafc;
+      --ai-border: #e2e8f0;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --error-text: #b91c1c;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    /* Main App Container */
+    .app-container {
+      width: 100%;
+      max-width: 900px;
+      height: 100%;
+      max-height: 100dvh;
+      background: var(--bg-chat);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    @media (min-width: 768px) {
+      .app-container {
+        height: 92dvh;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+      }
+    }
+
+    /* Header */
+    .chat-header {
+      background: linear-gradient(135deg, #0f766e 0%, #115e59 100%);
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+      z-index: 10;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bot-logo {
+      width: 40px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .header-title h1 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: #4ade80;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .btn-clear {
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-clear:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Chat Messages Area */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+      background-color: #ffffff;
+    }
+
+    /* Welcome Card */
+    .welcome-card {
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 4px;
+    }
+
+    .welcome-card h2 {
+      font-size: 1rem;
+      color: var(--primary-hover);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .welcome-card p {
+      font-size: 0.88rem;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .suggestions-wrapper {
+      margin-top: 12px;
+    }
+
+    .suggestions-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .suggestions-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .suggestion-chip {
+      background: #ffffff;
+      color: var(--primary-hover);
+      border: 1px solid var(--primary-border);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .suggestion-chip:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Message Bubbles */
+    .message-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 85%;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    @media (max-width: 600px) {
+      .message-row {
+        max-width: 92%;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message-row.user {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+
+    .message-row.bot {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+
+    .message-bubble {
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .message-row.user .message-bubble {
+      background: var(--user-bubble);
+      color: var(--user-text);
+      border-bottom-right-radius: 4px;
+    }
+
+    .message-row.bot .message-bubble {
+      background: var(--ai-bubble);
+      color: var(--text-main);
+      border: 1px solid var(--ai-border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .message-row.bot.error .message-bubble {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+      color: var(--error-text);
+    }
+
+    /* Sources Citation Box */
+    .sources-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sources-title {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .source-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .source-badge {
+      background: #e2e8f0;
+      color: #334155;
+      font-size: 0.74rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .message-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+
+    /* Typing Indicator */
+    .typing-indicator {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 14px 18px;
+      background: var(--ai-bubble);
+      border: 1px solid var(--ai-border);
+      border-radius: 16px;
+      border-bottom-left-radius: 4px;
+      width: fit-content;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--primary);
+      border-radius: 50%;
+      animation: bounce 1.3s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Input Footer */
+    .chat-footer {
+      padding: 12px 16px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      flex-shrink: 0;
+    }
+
+    .input-form {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      position: relative;
+    }
+
+    textarea#userInput {
+      width: 100%;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      line-height: 1.4;
+      resize: none;
+      max-height: 120px;
+      min-height: 46px;
+      outline: none;
+      transition: border-color 0.2s;
+      display: block;
+    }
+
+    textarea#userInput:focus {
+      border-color: var(--primary);
+    }
+
+    textarea#userInput:disabled {
+      background-color: #f8fafc;
+      cursor: not-allowed;
+    }
+
+    .btn-send {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .btn-send:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-send:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-send:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="chat-header">
+      <div class="header-left">
+        <div class="bot-logo" aria-hidden="true">🤖</div>
+        <div class="header-title">
+          <h1>AI Knowledge Chatbot</h1>
+          <div class="header-status">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="connectionStatusText">กำลังเชื่อมต่อ API ภายนอก...</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn-clear" id="clearChatBtn" title="ล้างหน้าจอสนทนา">
+        <span>ล้างแชท</span>
+      </button>
+    </header>
+
+    <!-- Chat Area -->
+    <main class="chat-messages" id="chatMessages" aria-live="polite">
+      <div class="welcome-card" id="welcomeCard">
+        <h2>สวัสดีครับ! ยินดีต้อนรับสู่ AI Knowledge Chatbot</h2>
+        <p>ผมพร้อมช่วยค้นหาและตอบคำถามของคุณจากฐานข้อมูลขององค์กร พิมพ์คำถามที่ต้องการทราบด้านล่างได้เลยครับ</p>
+        <div class="suggestions-wrapper" id="suggestionsWrapper" style="display: none;">
+          <div class="suggestions-label">หัวข้อแนะนำในฐานความรู้:</div>
+          <div class="suggestions-list" id="suggestionsList"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Input Area -->
+    <footer class="chat-footer">
+      <form class="input-form" id="chatForm">
+        <div class="input-wrapper">
+          <textarea
+            id="userInput"
+            rows="1"
+            maxlength="500"
+            placeholder="พิมพ์คำถามของคุณที่นี่... (เช่น ลาพักร้อนได้กี่วัน)"
+            required
+          ></textarea>
+        </div>
+        <button type="submit" class="btn-send" id="sendBtn" aria-label="ส่งคำถาม">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+      <div class="footer-note">
+        คำตอบถูกเรียบเรียงจากฐานความรู้ Google Sheets โดย Gemini AI
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      /**
+       * ============================================================================
+       * การตั้งค่า API Endpoint ของ Google Apps Script (เปลี่ยนเป็น URL ที่ Deploy แล้ว)
+       * ============================================================================
+       */
+      const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxliaJKTlPUJGlqMWgmJUnU8bu1surQRTm6SH3uhyLWnJYkudehA_SQlej2d6MKi2o3/exec';
+
+      // DOM Elements
+      const chatMessages = document.getElementById('chatMessages');
+      const chatForm = document.getElementById('chatForm');
+      const userInput = document.getElementById('userInput');
+      const sendBtn = document.getElementById('sendBtn');
+      const clearChatBtn = document.getElementById('clearChatBtn');
+      const suggestionsWrapper = document.getElementById('suggestionsWrapper');
+      const suggestionsList = document.getElementById('suggestionsList');
+      const statusDot = document.getElementById('statusDot');
+      const connectionStatusText = document.getElementById('connectionStatusText');
+
+      let isProcessing = false;
+
+      /**
+       * ตรวจสอบว่ามีการตั้งค่า URL ของ Google Apps Script Web App แล้วหรือยัง
+       */
+      function isApiConfigured() {
+        return (
+          typeof GAS_WEB_APP_URL === 'string' &&
+          GAS_WEB_APP_URL.startsWith('https://script.google.com/macros/s/') &&
+          !GAS_WEB_APP_URL.includes('YOUR_DEPLOYMENT_ID')
+        );
+      }
+
+      /**
+       * อัปเดตสถานะการเชื่อมต่อบนแถบ Header
+       */
+      function updateConnectionStatus(connected, text) {
+        if (connectionStatusText) connectionStatusText.textContent = text;
+        if (statusDot) statusDot.style.backgroundColor = connected ? '#4ade80' : '#f87171';
+      }
+
+      // สร้าง Session ID สำหรับติดตามประวัติการสนทนาในรอบปัจจุบัน
+      const sessionId = (function getSessionId() {
+        let id = sessionStorage.getItem('ai_kb_session_id');
+        if (!id) {
+          id = 'SES-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+          sessionStorage.setItem('ai_kb_session_id', id);
+        }
+        return id;
+      })();
+
+      /**
+       * ป้องกัน XSS: แปลงอักขระ HTML อันตรายทั้งหมดให้เป็น Entity ที่ปลอดภัยก่อนแสดงผล
+       */
+      function escapeHTML(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      /**
+       * จัดรูปแบบข้อความที่ผ่านการ Escape HTML แล้วอย่างปลอดภัย (รองรับตัวหนาและขึ้นบรรทัดใหม่)
+       */
+      function formatSafeMessage(rawText) {
+        const escaped = escapeHTML(rawText);
+        return escaped
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\n/g, '<br>');
+      }
+
+      /**
+       * ดึงเวลาปัจจุบันรูปแบบ HH:mm
+       */
+      function getCurrentTime() {
+        const now = new Date();
+        return now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      /**
+       * เลื่อนหน้าจอแชทลงล่างสุด
+       */
+      function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      /**
+       * เพิ่มกล่องข้อความลงในหน้าจอแชท
+       */
+      function appendMessage(sender, text, options = {}) {
+        const { sources = [], isError = false, timestamp = getCurrentTime() } = options;
+
+        const row = document.createElement('div');
+        row.className = `message-row ${sender}${isError ? ' error' : ''}`;
+
+        const bubble = document.createElement('div');
+        bubble.className = 'message-bubble';
+
+        if (sender === 'user') {
+          // ข้อความผู้ใช้แสดงเป็น Plain Text 100%
+          bubble.textContent = text;
+        } else {
+          // ข้อความ AI ผ่าน escapeHTML ก่อนจัดรูปแบบ Markdown พื้นฐาน
+          bubble.innerHTML = formatSafeMessage(text);
+
+          // แสดงแหล่งที่มาของคำตอบ (ถ้ามี)
+          if (Array.isArray(sources) && sources.length > 0) {
+            const sourcesBox = document.createElement('div');
+            sourcesBox.className = 'sources-box';
+
+            const sourcesTitle = document.createElement('div');
+            sourcesTitle.className = 'sources-title';
+            sourcesTitle.textContent = '📚 แหล่งอ้างอิงข้อมูล:';
+            sourcesBox.appendChild(sourcesTitle);
+
+            const tagsContainer = document.createElement('div');
+            tagsContainer.className = 'source-tags';
+
+            sources.forEach(src => {
+              const badge = document.createElement('span');
+              badge.className = 'source-badge';
+              const safeId = escapeHTML(src.id || '');
+              const safeTitle = escapeHTML(src.title || '');
+              const safeRef = escapeHTML(src.sourceRef || '');
+              badge.textContent = `[${safeId}] ${safeTitle} — ${safeRef}`;
+              tagsContainer.appendChild(badge);
+            });
+
+            sourcesBox.appendChild(tagsContainer);
+            bubble.appendChild(sourcesBox);
+          }
+        }
+
+        const timeLabel = document.createElement('div');
+        timeLabel.className = 'message-time';
+        timeLabel.textContent = timestamp;
+
+        row.appendChild(bubble);
+        row.appendChild(timeLabel);
+        chatMessages.appendChild(row);
+        scrollToBottom();
+      }
+
+      /**
+       * แสดงแอนิเมชันกำลังพิมพ์ขณะรอคำตอบจาก Backend
+       */
+      function showTypingIndicator() {
+        const row = document.createElement('div');
+        row.className = 'message-row bot';
+        row.id = 'typingRow';
+
+        const indicator = document.createElement('div');
+        indicator.className = 'typing-indicator';
+        indicator.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+
+        row.appendChild(indicator);
+        chatMessages.appendChild(row);
+        scrollToBottom();
+      }
+
+      function removeTypingIndicator() {
+        const typingRow = document.getElementById('typingRow');
+        if (typingRow) typingRow.remove();
+      }
+
+      /**
+       * ตั้งค่าสถานะการโหลดของฟอร์ม
+       */
+      function setLoadingState(loading) {
+        isProcessing = loading;
+        userInput.disabled = loading;
+        sendBtn.disabled = loading;
+        if (!loading) {
+          userInput.focus();
+        }
+      }
+
+      /**
+       * ส่งคำถามไปยัง Google Apps Script Web App API ภายนอกผ่าน Fetch API
+       */
+      async function sendQuestion(questionText) {
+        const trimmed = questionText.trim();
+        if (!trimmed || isProcessing) return;
+
+        appendMessage('user', trimmed);
+        userInput.value = '';
+        userInput.style.height = 'auto';
+
+        if (!isApiConfigured()) {
+          appendMessage(
+            'bot',
+            'ยังไม่ได้ตั้งค่า GAS_WEB_APP_URL ในไฟล์ Index.html กรุณานำ URL ที่ได้จากการ Deploy Google Apps Script (ลงท้ายด้วย /exec) มาใส่ก่อนใช้งานครับ',
+            { isError: true }
+          );
+          return;
+        }
+
+        setLoadingState(true);
+        showTypingIndicator();
+
+        try {
+          // ใช้ Content-Type: text/plain เพื่อหลีกเลี่ยง CORS Preflight (OPTIONS) บน Google Apps Script
+          const res = await fetch(GAS_WEB_APP_URL, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: {
+              'Content-Type': 'text/plain;charset=utf-8'
+            },
+            body: JSON.stringify({
+              action: 'chat',
+              query: trimmed,
+              sessionId: sessionId
+            })
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP Error (${res.status})`);
+          }
+
+          const response = await res.json();
+          removeTypingIndicator();
+          setLoadingState(false);
+
+          if (!response) {
+            appendMessage('bot', 'ไม่ได้รับการตอบกลับจากเซิร์ฟเวอร์ กรุณาลองใหม่อีกครั้ง', { isError: true });
+            return;
+          }
+
+          appendMessage('bot', response.answer, {
+            sources: response.sources || [],
+            isError: !response.success,
+            timestamp: response.timestamp || getCurrentTime()
+          });
+        } catch (error) {
+          removeTypingIndicator();
+          setLoadingState(false);
+          const errMsg = (error && error.message) ? error.message : 'ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ API ได้';
+          appendMessage('bot', `เกิดข้อผิดพลาดในการเชื่อมต่อ: ${errMsg}`, { isError: true });
+        }
+      }
+
+      /**
+       * โหลดหัวข้อแนะนำจาก Backend API เมื่อเปิดหน้าเว็บ
+       */
+      async function loadSuggestions() {
+        if (!isApiConfigured()) {
+          updateConnectionStatus(false, 'กรุณาตั้งค่า GAS_WEB_APP_URL');
+          return;
+        }
+
+        try {
+          const url = `${GAS_WEB_APP_URL}?action=suggestions`;
+          const res = await fetch(url, {
+            method: 'GET',
+            redirect: 'follow'
+          });
+
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+
+          const data = await res.json();
+          updateConnectionStatus(true, 'เชื่อมต่อฐานความรู้ Google Sheets แล้ว');
+
+          if (data && data.success && Array.isArray(data.suggestions) && data.suggestions.length > 0) {
+            suggestionsList.innerHTML = '';
+            data.suggestions.forEach(topic => {
+              const chip = document.createElement('button');
+              chip.type = 'button';
+              chip.className = 'suggestion-chip';
+              chip.textContent = topic;
+              chip.addEventListener('click', function () {
+                sendQuestion(topic);
+              });
+              suggestionsList.appendChild(chip);
+            });
+            suggestionsWrapper.style.display = 'block';
+          }
+        } catch (err) {
+          console.error('loadSuggestions Error:', err);
+          updateConnectionStatus(false, 'เชื่อมต่อ API ไม่สำเร็จ (ตรวจสอบสิทธิ์ Deploy)');
+        }
+      }
+
+      // Event Listeners
+      chatForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        sendQuestion(userInput.value);
+      });
+
+      // รองรับกด Enter เพื่อส่ง และ Shift+Enter เพื่อขึ้นบรรทัดใหม่
+      userInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendQuestion(userInput.value);
+        }
+      });
+
+      // ปรับความสูงช่องพิมพ์อัตโนมัติ
+      userInput.addEventListener('input', function () {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+      });
+
+      // ปุ่มล้างหน้าจอสนทนา
+      clearChatBtn.addEventListener('click', function () {
+        if (isProcessing) return;
+        const welcomeCard = document.getElementById('welcomeCard');
+        chatMessages.innerHTML = '';
+        if (welcomeCard) {
+          chatMessages.appendChild(welcomeCard);
+        }
+      });
+
+      // เริ่มทำงานเมื่อโหลดหน้าเสร็จ
+      window.addEventListener('DOMContentLoaded', loadSuggestions);
+    })();
+  </script>
+</body>
+</html>
